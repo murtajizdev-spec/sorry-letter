@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Mahum</title>
+<style>
+  :root{
+    --ink:#0c0a12;
+    --ink-2:#15101f;
+    --gold:#d8b56a;
+    --gold-soft:#f0d9a8;
+    --rose:#c97b8a;
+    --cream:#f6efe3;
+    --muted:#9a8fae;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Cormorant Garamond', Georgia, serif;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{background:var(--rose);color:var(--ink);}
+
+  /* ---------- Loader ---------- */
+  #loader{
+    position:fixed;inset:0;z-index:999;
+    background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:18px;
+  }
+  #loader .ring{
+    width:54px;height:54px;border-radius:50%;
+    border:1px solid rgba(216,181,106,0.2);
+    border-top-color:var(--gold);
+    animation:spin 1.1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #loader p{
+    letter-spacing:.35em;text-transform:uppercase;
+    font-size:11px;color:var(--muted);font-family:'Cormorant Garamond',serif;
+  }
+
+  canvas#bg{
+    position:fixed;inset:0;z-index:0;width:100%;height:100%;
+    display:block;
+  }
+
+  .veil{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 30%, rgba(201,123,138,0.08), transparent 60%),
+               radial-gradient(ellipse at 50% 100%, rgba(12,10,18,0.9), transparent 70%);
+  }
+
+  section{
+    position:relative;z-index:2;
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:8vh 7vw;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Cormorant Garamond',serif;
+    letter-spacing:.5em;
+    text-transform:uppercase;
+    font-size:clamp(10px,1.1vw,13px);
+    color:var(--gold);
+    opacity:.85;
+    margin-bottom:28px;
+    display:inline-block;
+  }
+
+  h1, h2, .display{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    line-height:1.08;
+    letter-spacing:.01em;
+  }
+
+  .hero h1{
+    font-size:clamp(2.6rem,8vw,6.2rem);
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold) 60%, var(--rose));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:18px;
+  }
+  .hero .sub{
+    font-size:clamp(1.05rem,2vw,1.5rem);
+    color:var(--muted);
+    font-style:italic;
+    font-weight:400;
+    max-width:36ch;
+    margin:0 auto;
+  }
+  .hero .scroll-cue{
+    position:absolute;bottom:46px;left:50%;transform:translateX(-50%);
+    font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .scroll-cue .line{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);
+    animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+
+  .panel{
+    max-width:720px;
+  }
+  .panel .display{
+    font-size:clamp(1.7rem,4.2vw,3.1rem);
+    color:var(--cream);
+  }
+  .panel .display em{
+    font-style:italic;color:var(--gold-soft);
+  }
+  .panel .lead{
+    margin-top:26px;
+    font-size:clamp(1rem,1.6vw,1.25rem);
+    color:var(--muted);
+    font-weight:400;
+    line-height:1.8;
+  }
+
+  .word{display:inline-block;will-change:transform,opacity;}
+
+  .divider{
+    width:1px;height:90px;
+    margin:0 auto;
+    background:linear-gradient(var(--gold),transparent);
+  }
+
+  /* Letter section */
+  #letter{flex-direction:column;gap:0;}
+  .letter-card{
+    max-width:680px;
+    text-align:left;
+    border-left:1px solid rgba(216,181,106,0.25);
+    padding:10px 0 10px 36px;
+  }
+  .letter-card .signature{
+    margin-top:30px;
+    font-style:italic;
+    color:var(--gold-soft);
+    font-size:1.4rem;
+  }
+  .letter-card p{
+    font-size:clamp(1.05rem,1.8vw,1.3rem);
+    line-height:1.95;
+    color:#e7ddc9;
+    margin-bottom:22px;
+    font-weight:400;
+  }
+  .letter-card p .word{opacity:0;transform:translateY(14px);}
+
+  /* heart model section label */
+  #heart-stage{flex-direction:column;}
+  #heart-stage .eyebrow{margin-bottom:6px;}
+  #heart-stage h2{
+    font-size:clamp(2rem,5vw,3.4rem);
+    color:var(--cream);
+    margin-bottom:6px;
+  }
+  #heart-stage .caption{
+    color:var(--muted);font-style:italic;font-size:1.05rem;margin-top:6px;
+  }
+
+  /* names finale */
+  #finale{flex-direction:column;gap:14px;}
+  #finale .names{
+    font-size:clamp(2.4rem,7vw,5.5rem);
+    color:var(--gold-soft);
+    font-style:italic;
+  }
+  #finale .small{
+    color:var(--muted);letter-spacing:.3em;text-transform:uppercase;font-size:12px;
+  }
+  .heart-glyph{
+    width:26px;height:26px;margin:18px auto 0;
+    opacity:.9;
+  }
+
+  .btn{
+    margin-top:42px;
+    padding:14px 38px;
+    border:1px solid var(--gold);
+    border-radius:999px;
+    background:transparent;
+    color:var(--gold-soft);
+    font-family:'Cormorant Garamond',serif;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    font-size:12px;
+    cursor:pointer;
+    transition:background .4s ease, color .4s ease, box-shadow .4s ease;
+  }
+  .btn:hover{
+    background:var(--gold);
+    color:var(--ink);
+    box-shadow:0 0 40px rgba(216,181,106,0.45);
+  }
+
+  @media (max-width:600px){
+    .letter-card{padding-left:20px;border-left-width:1px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="loader"><div class="ring"></div><p>opening a letter</p></div>
+
+<canvas id="bg"></canvas>
+<div class="veil"></div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div>
+    <span class="eyebrow">to mahum murtajiz</span>
+    <h1 id="hero-title">I'm sorry, jaan.</h1>
+    <p class="sub" id="hero-sub">Some words are hard to say out loud, so I built you something instead.</p>
+  </div>
+  <div class="scroll-cue"><span>scroll</span><span class="line"></span></div>
+</section>
+
+<!-- PANEL 1 -->
+<section id="p1">
+  <div class="panel">
+    <p class="display" data-split>I know I hurt you, <em>and I'm not okay with that.</em></p>
+    <p class="lead" data-split>Not for one second, not for one moment. You deserve better than the version of me that let you down — and I see that clearly now.</p>
+  </div>
+</section>
+
+<div style="position:relative;z-index:2;display:flex;justify-content:center;"><div class="divider"></div></div>
+
+<!-- PANEL 2 -->
+<section id="p2">
+  <div class="panel">
+    <p class="display" data-split>You are not just my wife, <em>Mahum — you are my everything.</em></p>
+    <p class="lead" data-split>My calm in chaos, my favourite person to come home to, the reason ordinary days feel like something worth living. I never want to be careless with that again.</p>
+  </div>
+</section>
+
+<div style="position:relative;z-index:2;display:flex;justify-content:center;"><div class="divider"></div></div>
+
+<!-- LETTER -->
+<section id="letter">
+  <span class="eyebrow">a letter, just for you</span>
+  <div class="letter-card">
+    <p data-split>My Mahum,</p>
+    <p data-split>I keep replaying it in my head — the moment I made you feel small, unseen, or unimportant. That was never who I wanted to be for you. You have carried so much of us quietly, patiently, and I haven't always met that with the love it deserved.</p>
+    <p data-split>I am sorry for the words I shouldn't have said, the patience I should have had, and the times I made you feel alone when you needed me close.</p>
+    <p data-split>I want you to know there is nothing I wouldn't do for you. I will do anything — relearn how to listen, how to show up, how to love you the way you have always loved me — fully, and without conditions.</p>
+    <p data-split>You are my home, my favourite story, my forever person. I'm not asking for forgiveness because I deserve it. I'm asking because I love you enough to keep earning it, every single day.</p>
+    <p class="signature">— Always yours, completely.</p>
+  </div>
+</section>
+
+<!-- 3D HEART STAGE -->
+<section id="heart-stage">
+  <span class="eyebrow">everything I can't say in words</span>
+  <h2 data-split>This heart has always been yours.</h2>
+  <canvas id="heart-canvas" style="width:min(620px,90vw);height:min(620px,60vh);position:relative;z-index:2;touch-action:none;"></canvas>
+  <p class="caption">drag to turn it — it's been turning for you since the day we met</p>
+</section>
+
+<!-- FINALE -->
+<section id="finale">
+  <span class="small">written with everything I have</span>
+  <div class="names" id="finale-names">Mahum &amp; Me</div>
+  <svg class="heart-glyph" viewBox="0 0 32 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 28.5C16 28.5 1 18.7 1 9.2C1 4.4 4.7 1 9 1C12 1 14.5 2.8 16 5.5C17.5 2.8 20 1 23 1C27.3 1 31 4.4 31 9.2C31 18.7 16 28.5 16 28.5Z" stroke="#d8b56a" stroke-width="1.2"/>
+  </svg>
+  <button class="btn" id="replay-btn">I'm sorry, again</button>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ================= LOADER ================= */
+window.addEventListener('load', ()=>{
+  gsap.to('#loader', {opacity:0, duration:.8, delay:.4, onComplete:()=>{
+    document.getElementById('loader').style.display='none';
+    introTimeline();
+  }});
+});
+
+/* ================= SPLIT TEXT HELPER (no plugin needed) ================= */
+function splitWords(el){
+  const text = el.textContent;
+  el.innerHTML = '';
+  text.split(/(\s+)/).forEach(chunk=>{
+    if(chunk.trim()===''){ el.appendChild(document.createTextNode(chunk)); return; }
+    const span = document.createElement('span');
+    span.className='word';
+    span.textContent = chunk;
+    el.appendChild(span);
+  });
+  return el.querySelectorAll('.word');
+}
+
+document.querySelectorAll('[data-split]').forEach(el=>{
+  // preserve <em> tags by splitting only text nodes
+  if(el.querySelector('em')){
+    el.childNodes.forEach(node=>{
+      if(node.nodeType===3){
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(chunk=>{
+          if(chunk.trim()===''){frag.appendChild(document.createTextNode(chunk));return;}
+          const span=document.createElement('span');
+          span.className='word';span.textContent=chunk;
+          frag.appendChild(span);
+        });
+        el.replaceChild(frag, node);
+      } else if(node.nodeType===1){
+        const words = splitWords(node);
+      }
+    });
+  } else {
+    splitWords(el);
+  }
+});
+
+/* ================= HERO INTRO ================= */
+function introTimeline(){
+  const heroWords = splitWords(document.getElementById('hero-title'));
+  gsap.set(heroWords, {opacity:0, y:40, rotateX:-40});
+  const tl = gsap.timeline();
+  tl.to(heroWords, {opacity:1, y:0, rotateX:0, duration:1.1, stagger:0.06, ease:'power3.out'})
+    .to('.hero .sub', {opacity:1, y:0, duration:1, ease:'power2.out'}, '-=0.5')
+    .to('.scroll-cue', {opacity:1, duration:1}, '-=0.4');
+}
+gsap.set('.hero .sub', {opacity:0, y:20});
+gsap.set('.scroll-cue', {opacity:0});
+
+/* ================= SCROLL REVEALS for panels & letter ================= */
+document.querySelectorAll('#p1 .word, #p2 .word').forEach((w)=>{
+  gsap.set(w, {opacity:0, y:24});
+});
+gsap.utils.toArray('#p1, #p2').forEach(panel=>{
+  ScrollTrigger.create({
+    trigger: panel,
+    start:'top 70%',
+    onEnter: ()=>{
+      gsap.to(panel.querySelectorAll('.word'), {
+        opacity:1, y:0, duration:.9, stagger:0.012, ease:'power3.out'
+      });
+    }
+  });
+});
+
+document.querySelectorAll('.letter-card p').forEach(p=>{
+  ScrollTrigger.create({
+    trigger:p,
+    start:'top 85%',
+    onEnter:()=>{
+      gsap.to(p.querySelectorAll('.word'), {
+        opacity:1, y:0, duration:.7, stagger:0.01, ease:'power2.out'
+      });
+    }
+  });
+});
+
+ScrollTrigger.create({
+  trigger:'#heart-stage h2',
+  start:'top 80%',
+  onEnter:()=>{
+    gsap.to('#heart-stage h2 .word', {opacity:1, y:0, duration:.9, stagger:0.04, ease:'power3.out'});
+  }
+});
+gsap.set('#heart-stage h2 .word', {opacity:0, y:24});
+
+ScrollTrigger.create({
+  trigger:'#finale',
+  start:'top 75%',
+  onEnter:()=>{
+    gsap.fromTo('#finale .small', {opacity:0,y:10},{opacity:1,y:0,duration:.8});
+    gsap.fromTo('#finale-names', {opacity:0, scale:0.9},{opacity:1, scale:1, duration:1.3, ease:'power3.out', delay:.2});
+    gsap.fromTo('.heart-glyph', {opacity:0, scale:0},{opacity:1, scale:1, duration:.8, delay:.7, ease:'back.out(2)'});
+    gsap.fromTo('.btn', {opacity:0, y:20},{opacity:1, y:0, duration:.8, delay:1});
+  }
+});
+gsap.set(['#finale .small','#finale-names','.heart-glyph','.btn'], {opacity:0});
+
+/* replay button */
+document.getElementById('replay-btn').addEventListener('click', ()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* divider grow on scroll */
+gsap.utils.toArray('.divider').forEach(d=>{
+  gsap.fromTo(d,{height:0},{
+    height:90, duration:1, ease:'power2.out',
+    scrollTrigger:{trigger:d, start:'top 90%'}
+  });
+});
+
+/* ================= THREE.JS BACKGROUND: drifting particle field + soft bokeh ================= */
+(function(){
+  const canvas = document.getElementById('bg');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.z = 12;
+
+  // particle field (stars / floating dust)
+  const COUNT = 1400;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(COUNT*3);
+  const colors = new Float32Array(COUNT*3);
+  const palette = [
+    new THREE.Color('#d8b56a'),
+    new THREE.Color('#c97b8a'),
+    new THREE.Color('#f6efe3'),
+  ];
+  for(let i=0;i<COUNT;i++){
+    positions[i*3]   = (Math.random()-0.5)*30;
+    positions[i*3+1] = (Math.random()-0.5)*30;
+    positions[i*3+2] = (Math.random()-0.5)*30;
+    const c = palette[Math.floor(Math.random()*palette.length)];
+    colors[i*3]=c.r; colors[i*3+1]=c.g; colors[i*3+2]=c.b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+  const mat = new THREE.PointsMaterial({size:0.045, vertexColors:true, transparent:true, opacity:0.75, depthWrite:false});
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  let mouseX=0, mouseY=0;
+  window.addEventListener('mousemove', e=>{
+    mouseX = (e.clientX/window.innerWidth - 0.5);
+    mouseY = (e.clientY/window.innerHeight - 0.5);
+  });
+
+  let scrollY = 0;
+  window.addEventListener('scroll', ()=>{ scrollY = window.scrollY; });
+
+  function animateBg(){
+    requestAnimationFrame(animateBg);
+    points.rotation.y += 0.0009;
+    points.rotation.x += 0.0002;
+    camera.position.x += (mouseX*1.2 - camera.position.x)*0.02;
+    camera.position.y += (-mouseY*1.2 - camera.position.y)*0.02;
+    camera.position.z = 12 - scrollY*0.0015;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }
+  animateBg();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ================= THREE.JS 3D HEART MODEL ================= */
+(function(){
+  const canvasEl = document.getElementById('heart-canvas');
+  function getSize(){
+    const rect = canvasEl.getBoundingClientRect();
+    return {w: rect.width || 600, h: rect.height || 600};
+  }
+  let {w,h} = getSize();
+
+  const renderer = new THREE.WebGLRenderer({canvas:canvasEl, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(w,h,false);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 100);
+  camera.position.set(0,0,8);
+
+  // lights
+  const key = new THREE.PointLight(0xf0d9a8, 2.2, 50);
+  key.position.set(4,4,6);
+  scene.add(key);
+  const fill = new THREE.PointLight(0xc97b8a, 1.4, 50);
+  fill.position.set(-4,-2,4);
+  scene.add(fill);
+  const amb = new THREE.AmbientLight(0x332244, 0.6);
+  scene.add(amb);
+
+  // heart shape -> extrude geometry
+  const heartShape = new THREE.Shape();
+  const x=0, y=0;
+  heartShape.moveTo(x+0.25, y+0.25);
+  heartShape.bezierCurveTo(x+0.25, y+0.25, x+0.2, y, x, y);
+  heartShape.bezierCurveTo(x-0.3, y, x-0.3, y+0.35, x-0.3, y+0.35);
+  heartShape.bezierCurveTo(x-0.3, y+0.55, x-0.1, y+0.77, x+0.25, y+0.95);
+  heartShape.bezierCurveTo(x+0.6, y+0.77, x+0.8, y+0.55, x+0.8, y+0.35);
+  heartShape.bezierCurveTo(x+0.8, y+0.35, x+0.8, y, x+0.5, y);
+  heartShape.bezierCurveTo(x+0.35, y, x+0.25, y+0.25, x+0.25, y+0.25);
+
+  const extrudeSettings = {depth:0.35, bevelEnabled:true, bevelSegments:6, steps:2, bevelSize:0.06, bevelThickness:0.06, curveSegments:32};
+  const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+  heartGeo.center();
+  heartGeo.scale(2.1,2.1,2.1);
+
+  const heartMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc44b63,
+    metalness:0.35,
+    roughness:0.25,
+    clearcoat:1,
+    clearcoatRoughness:0.15,
+    emissive:0x3a0f1c,
+    emissiveIntensity:0.25,
+  });
+  const heartMesh = new THREE.Mesh(heartGeo, heartMat);
+  heartMesh.rotation.z = Math.PI;
+  heartMesh.rotation.y = 0.3;
+  scene.add(heartMesh);
+
+  // halo ring of small particles orbiting the heart
+  const ringCount = 220;
+  const ringGeo = new THREE.BufferGeometry();
+  const ringPos = new Float32Array(ringCount*3);
+  for(let i=0;i<ringCount;i++){
+    const a = (i/ringCount)*Math.PI*2;
+    const r = 3.4 + Math.random()*0.6;
+    ringPos[i*3] = Math.cos(a)*r;
+    ringPos[i*3+1] = (Math.random()-0.5)*1.2;
+    ringPos[i*3+2] = Math.sin(a)*r;
+  }
+  ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos,3));
+  const ringMat = new THREE.PointsMaterial({color:0xd8b56a, size:0.05, transparent:true, opacity:0.8});
+  const ring = new THREE.Points(ringGeo, ringMat);
+  scene.add(ring);
+
+  // drag to rotate
+  let isDragging=false, prevX=0, prevY=0;
+  let rotY = heartMesh.rotation.y, rotX = heartMesh.rotation.x;
+  let autoRotate = true;
+
+  function pointerDown(e){
+    isDragging=true; autoRotate=false;
+    const p = e.touches ? e.touches[0] : e;
+    prevX = p.clientX; prevY = p.clientY;
+  }
+  function pointerMove(e){
+    if(!isDragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    const dx = p.clientX - prevX;
+    const dy = p.clientY - prevY;
+    rotY += dx*0.008;
+    rotX += dy*0.008;
+    prevX = p.clientX; prevY = p.clientY;
+  }
+  function pointerUp(){ isDragging=false; }
+
+  canvasEl.addEventListener('mousedown', pointerDown);
+  window.addEventListener('mousemove', pointerMove);
+  window.addEventListener('mouseup', pointerUp);
+  canvasEl.addEventListener('touchstart', pointerDown, {passive:true});
+  window.addEventListener('touchmove', pointerMove, {passive:true});
+  window.addEventListener('touchend', pointerUp);
+
+  let pulseT = 0;
+  function animateHeart(){
+    requestAnimationFrame(animateHeart);
+    if(autoRotate){ rotY += 0.0035; }
+    heartMesh.rotation.y += (rotY - heartMesh.rotation.y)*0.12;
+    heartMesh.rotation.x += (rotX - heartMesh.rotation.x)*0.12;
+
+    pulseT += 0.045;
+    const scale = 1 + Math.sin(pulseT)*0.045;
+    heartMesh.scale.set(scale,scale,scale);
+
+    ring.rotation.y -= 0.0015;
+
+    renderer.render(scene, camera);
+  }
+  animateHeart();
+
+  // resume autorotate after idle
+  let idleTimer;
+  canvasEl.addEventListener('mouseup', ()=>{
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(()=>{autoRotate=true;}, 2500);
+  });
+  canvasEl.addEventListener('touchend', ()=>{
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(()=>{autoRotate=true;}, 2500);
+  });
+
+  // reveal animation when scrolled into view
+  gsap.set(heartMesh.scale, {x:0,y:0,z:0});
+  ScrollTrigger.create({
+    trigger:'#heart-stage',
+    start:'top 70%',
+    onEnter:()=>{
+      gsap.to(heartMesh.scale, {x:1,y:1,z:1, duration:1.4, ease:'elastic.out(1,0.6)'});
+    }
+  });
+
+  window.addEventListener('resize', ()=>{
+    const size = getSize();
+    camera.aspect = size.w/size.h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(size.w, size.h, false);
+  });
+})();
+</script>
+</body>
+</html>
